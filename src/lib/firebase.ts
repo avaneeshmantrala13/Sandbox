@@ -1,0 +1,36 @@
+import { initializeApp } from 'firebase/app'
+import {
+  getAuth,
+  GoogleAuthProvider,
+  setPersistence,
+  browserLocalPersistence,
+} from 'firebase/auth'
+import { getFirestore } from 'firebase/firestore'
+
+// All VITE_* vars are bundled into the client. That's expected for Firebase web
+// config — it is not secret. Real security is enforced by Firestore/Storage rules.
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+}
+
+export const app = initializeApp(firebaseConfig)
+export const auth = getAuth(app)
+export const db = getFirestore(app)
+export const googleProvider = new GoogleAuthProvider()
+
+// Keep the session across reloads. Fire-and-forget; default is already local but
+// we set it explicitly so behaviour is deterministic.
+void setPersistence(auth, browserLocalPersistence)
+
+// Helpful guard during local dev: surface a clear message if env vars are missing.
+if (!firebaseConfig.apiKey) {
+  console.error(
+    '[firebase] Missing VITE_FIREBASE_* env vars. Copy .env.example to .env.local ' +
+      'and fill in your Firebase web config from the console.',
+  )
+}

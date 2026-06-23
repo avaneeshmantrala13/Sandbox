@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// Paste this into Firebase console -> Firestore Database -> Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profiles are public to read; only the owner may create/modify their own.
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.auth.uid == userId;
+      allow update, delete: if request.auth != null
+                    && request.auth.uid == userId;
+    }
+
+    // Videos are public to read; the owner (matched via the userId field) is the
+    // only one who may create, edit, or delete a video document.
+    match /videos/{videoId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.auth.uid == request.resource.data.userId;
+      allow update, delete: if request.auth != null
+                    && request.auth.uid == resource.data.userId;
+    }
+  }
+}
